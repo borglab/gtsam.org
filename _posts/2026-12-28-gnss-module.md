@@ -73,11 +73,11 @@ In a tightly coupled RTK graph, the pseudorange, carrier phase, and IMU factors 
   <figcaption>GNSS outage under a bridge. Each IMU factor connects successive poses (X) and velocities (v) to a bias (b) assumed constant over this interval. The red squares represent pseudorange factors and the blue squares represent carrier phase factors. Each green circle groups the ambiguities for the tracked signals. <a href="{{ '/assets/images/gnss-module/gnss-imu-outage.fgz' | relative_url }}" target="_blank" rel="noopener noreferrer">FGZ source</a></figcaption>
 </figure>
 
-The IMU measurements still constrain the robot’s motion when the bridge blocks all satellite signals. In the middle column of the graph, the pose and velocity connect to IMU factors on either side of the outage. By smoothing over the entire trajectory, we can use satellite observations taken after the robot emerges to refine the estimated path under the bridge.
+The IMU measurements still constrain the robot’s motion when the bridge blocks all satellite signals. By smoothing over the entire trajectory, we can use satellite observations taken after the robot emerges to refine the estimated path under the bridge. This works equally well in a loosely coupled system.
+
+Now suppose the receiver can still see two or three satellites low on the horizon. While these are insufficient for a standalone position fix, we can still form double differences with as few as two satellites. In a tightly coupled system, these measurements directly constrain the robot’s trajectory and help limit inertial drift.
 
 A loss of lock can change the integer ambiguity, so we assign new ambiguity variables to the signals the receiver reacquires. For a brief interruption on an individual signal, the receiver may report the time of a [cycle slip](https://gssc.esa.int/navipedia/index.php/Carrier_Phase_Cycle-Slip_Detection){:newtab} without knowing how many cycles it missed. In the [ambiguity tracking example](https://borglab.github.io/gtsam/gnssambiguitytrackingexample/){:newtab}, we use [`AmbiguityGraph`](https://borglab.github.io/gtsam/ambiguitygraph/){:newtab} to estimate the jump while other signals remain in lock.
-
-As an aside: IMUs can help tremendously in loosely coupled (`GPSFactor`) settings as well.
 
 ## Simulation and multi-receiver navigation
 
