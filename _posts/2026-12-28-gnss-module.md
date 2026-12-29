@@ -8,7 +8,7 @@ description: "Learn how GTSAM combines raw satellite observations, inertial meas
 
 By [Frank Dellaert](https://dellaert.github.io/){:newtab}, [Kosuke Inoue](https://github.com/inuex35){:newtab}, [Sammy Guo](https://github.com/masoug){:newtab}, [@DLuminary](https://github.com/DLuminary){:newtab}, and [@scottiyio](https://github.com/scottiyio){:newtab}
 
-We significantly expanded and modernized GTSAM's GNSS capabilities in a new [`gnss` module](https://github.com/borglab/gtsam/tree/develop/gtsam/gnss){:newtab}, for now still on [GTSAM's develop branch](https://github.com/borglab/gtsam). Many GPS receivers (among which, unfortunately, the iPhone) only give you a position and possibly a covariance matrix associated with it, but you can go much further by combining the individual [satellite observations](https://gssc.esa.int/navipedia/index.php/GNSS_Basic_Observables){:newtab}, and possibly combining them with wheel odometry and inertial measurements in a single factor graph.
+We significantly expanded and modernized GTSAM's GNSS capabilities in a new [`gnss` module](https://borglab.github.io/gtsam/gnss/){:newtab}, for now still on [GTSAM's develop branch](https://github.com/borglab/gtsam). Many GPS receivers (among which, unfortunately, the iPhone) only give you a position and possibly a covariance matrix associated with it, but you can go much further by combining the individual [satellite observations](https://gssc.esa.int/navipedia/index.php/GNSS_Basic_Observables){:newtab}, and possibly combining them with wheel odometry and inertial measurements in a single factor graph.
 
 In this **tightly coupled** approach, each satellite observation constrains the robot’s trajectory directly. For example, wheel encoders and an inertial measurement unit (IMU) help predict how the robot moves. If we have an estimate of the receiver’s clock bias, even a single range measurement can refine that prediction along the line of sight to the satellite.
 
@@ -85,7 +85,7 @@ With [`GnssScenarioRunner`](https://borglab.github.io/gtsam/gnssscenarioexample/
 
 In the [multi-rover simulation](https://borglab.github.io/gtsam/multirovergnssexample/){:newtab}, the robots estimate their relative positions much more precisely than their absolute positions, even without a surveyed base station. Any position error common to all the rovers cancels when we subtract their positions. For example, shifting all the paths in the figure east by the same amount changes every absolute position but preserves the distance and direction between each pair of rovers. Note that the simulation leaves out multipath and delays that differ between receiver brands.
 
-<figure>
+<figure style="width: 75%; margin-inline: auto;">
   <a href="https://borglab.github.io/gtsam/multirovergnssexample/" target="_blank" rel="noopener noreferrer">
     <img src="{{ '/assets/images/gnss-module/multi-rover.png' | relative_url }}" width="1125" height="656" loading="lazy" alt="Simulated rover paths and the changing distances between pairs of rovers.">
   </a>
