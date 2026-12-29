@@ -19,7 +19,7 @@ If we have an estimate of the receiver’s clock bias, even a single range measu
 
 In a factor graph, each measurement factor connects the variables we use to predict the measurement.
 For example, [`GPSFactor`](https://borglab.github.io/gtsam/gpsfactorexample/){:newtab} compares a position fix with the position component of the robot’s pose.
-For raw observations from [global navigation satellite systems (GNSS)](https://gssc.esa.int/navipedia/index.php/GNSS){:newtab} such as GPS and [Galileo](https://gssc.esa.int/navipedia/index.php/Galileo){:newtab}, the prediction also depends on the satellite’s motion and the receiver’s clock.
+For raw observations from [global navigation satellite systems (GNSS)](https://gssc.esa.int/navipedia/index.php/GNSS){:newtab} such as GPS and [Galileo](https://gssc.esa.int/navipedia/index.php/Galileo){:newtab}, the prediction also depends on the satellite’s position and on the clocks of the satellite and the receiver.
 
 [**Explore the interactive factor-graph roadmap ↗**](https://borglab.github.io/gtsam/gnss-walkthrough/index.html){:newtab}
 
@@ -30,12 +30,15 @@ ESA’s [Navipedia](https://gssc.esa.int/navipedia/){:newtab} covers the underly
 
 A GNSS receiver estimates the distance to each satellite from the travel time of its signal.
 Multiplying the measured travel time by the speed of light gives an apparent distance called a [*pseudorange*](https://gssc.esa.int/navipedia/index.php/GNSS_Basic_Observables#Pseudorange){:newtab}.
-If the receiver’s clock runs ahead of GPS time, the measured travel times are too long, so every satellite appears farther away.
+If the receiver’s clock runs ahead of GPS time, the measured travel times are too long, so every satellite appears farther away. In addition to clock discrepancies, other reasons for errors include atmosphere, hardware delays, multipath etc.
 
-Observations from different directions help distinguish motion from a [receiver clock error](https://gssc.esa.int/navipedia/index.php/Clock_Modelling){:newtab}.
+
+
+Observations from different directions help distinguish true motion from a [receiver clock error](https://gssc.esa.int/navipedia/index.php/Clock_Modelling){:newtab}.
 As the robot moves, it may approach one satellite and recede from another.
 A clock error, on the other hand, shifts all pseudoranges by the same amount.
-In [single-point positioning](https://gssc.esa.int/navipedia/index.php/Code_Based_Positioning_%28SPS%29){:newtab}, we use [`PseudorangeFactor`](https://borglab.github.io/gtsam/singlepointpositioningexample/){:newtab} to estimate the antenna position and receiver clock bias together.
+In [single-point positioning](https://gssc.esa.int/navipedia/index.php/Code_Based_Positioning_%28SPS%29){:newtab}, we use [`PseudorangeFactor`](https://borglab.github.io/gtsam/singlepointpositioningexample/){:newtab} to estimate the antenna position and receiver clock bias together. For multipath errors we can use GTSAM's built-in robust error modeling, which can reduce the effect of outlier satellites, sometimes reducing error by an order of magnitude.
+
 
 [Carrier phase](https://gssc.esa.int/navipedia/index.php/GNSS_Basic_Observables#Carrier_phase){:newtab} provides a precise measure of changes in distance.
 When the receiver first tracks a radio signal, it measures the fractional part of a cycle.
@@ -53,8 +56,8 @@ We use this property to estimate motion in the [carrier-phase odometry notebook]
 </figure>
 
 For [precise point positioning](https://gssc.esa.int/navipedia/index.php/Precise_Point_Positioning){:newtab}, we also model the effect of the atmosphere on the signals.
-Each satellite’s signal follows a different path through the ionosphere, so we estimate an [ionospheric delay](https://gssc.esa.int/navipedia/index.php/Ionospheric_Delay){:newtab} for each line of sight.
-For the wet component of the [tropospheric delay](https://gssc.esa.int/navipedia/index.php/Tropospheric_Delay){:newtab}, we estimate a common delay in the vertical direction and scale it according to each satellite’s elevation.
+Assuming we have access to each satellite’s path through the ionosphere, we can estimate an [ionospheric delay](https://gssc.esa.int/navipedia/index.php/Ionospheric_Delay){:newtab} for each line of sight.
+For the wet component of the [tropospheric delay](https://gssc.esa.int/navipedia/index.php/Tropospheric_Delay){:newtab}, we estimate a common delay in the vertical direction and scale it according to each satellite’s elevation. Both estimators also assume we have precise satellite clock info.
 The [factor guide](https://borglab.github.io/gtsam/undifferencedgnssfactors/){:newtab} describes these variables, and the [positioning notebook](https://borglab.github.io/gtsam/rtkandpppexample/){:newtab} illustrates their use with real observations.
 
 ## Velocity from Doppler
@@ -75,7 +78,7 @@ The common drift cancels in each difference.
   <figcaption>The factor on the left connects velocity (pink) to successive clock biases (yellow). The factor on the right depends only on velocity.</figcaption>
 </figure>
 
-## Differential positioning
+The basis for [differential positioning](https://gssc.esa.int/navipedia/index.php/DGNSS_Fundamentals){:newtab} is that errors in a satellite’s reported position and clock, as well as delays in the atmosphere, affect nearby receivers in much the same way.
 
 A receiver at a known location can improve the position estimate of a nearby moving receiver, or *rover*.
 The basis for [differential positioning](https://gssc.esa.int/navipedia/index.php/DGNSS_Fundamentals){:newtab} is that errors in a satellite’s reported position and clock affect nearby receivers in much the same way.
@@ -94,7 +97,7 @@ Applying both operations gives the [double differences]({% post_url 2026-06-10-r
 
 ### Tightly coupled GNSS and inertial navigation
 
-In a tightly coupled RTK graph, the pseudorange, carrier phase, and IMU factors **share the same robot poses**.
+In a tightly coupled differential GPS graph, the pseudorange, carrier phase, and IMU factors **share the same robot poses**.
 For each pose, we can predict the antenna position from its mounting location on the robot.
 The GNSS factors compare the predicted double differences at that position with the measured ones.
 Between successive poses, we integrate accelerometer and gyroscope measurements to constrain changes in position, orientation, and velocity.
@@ -114,6 +117,8 @@ A loss of lock can change the integer ambiguity, so we assign new ambiguity vari
 For a brief interruption on an individual signal, the receiver may report the time of a [cycle slip](https://gssc.esa.int/navipedia/index.php/Carrier_Phase_Cycle-Slip_Detection){:newtab} without knowing how many cycles it missed.
 In the [ambiguity tracking example](https://borglab.github.io/gtsam/gnssambiguitytrackingexample/){:newtab}, we use [`AmbiguityGraph`](https://borglab.github.io/gtsam/ambiguitygraph/){:newtab} to estimate the jump while other signals remain in lock.
 
+As an aside: IMUs can help tremendously in loosely coupled (`GpsFactor`) settings as well.
+
 ## Simulation and multi-receiver navigation
 
 With [`GnssScenarioRunner`](https://borglab.github.io/gtsam/gnssscenarioexample/){:newtab}, users can vary antenna placement and signal availability while keeping the robot’s trajectory fixed.
@@ -122,9 +127,7 @@ For example, a signal arriving from the left reaches the left antenna slightly e
 As the vehicle turns to face the satellite, the signal reaches both antennas at nearly the same time.
 The example draws on [Yoder and Humphreys’ work on tightly coupled GNSS and inertial navigation](https://radionavlab.ae.utexas.edu/low-cost-inertial-aiding-for-deep-urban-tightly-coupled-multi-antenna-precise-gnss/){:newtab}.
 
-In the [multi-rover simulation](https://borglab.github.io/gtsam/multirovergnssexample/){:newtab}, the robots estimate their relative positions much more precisely than their absolute positions, even without a surveyed base station.
-Any position error common to all the rovers cancels when we subtract their positions.
-For example, shifting all the paths in the figure east by the same amount changes every absolute position but preserves the distance and direction between each pair of rovers.
+In the [multi-rover simulation](https://borglab.github.io/gtsam/multirovergnssexample/){:newtab}, the robots estimate their relative positions much more precisely than their absolute positions, even without a surveyed base station. Any position error common to all the rovers cancels when we subtract their positions. For example, shifting all the paths in the figure east by the same amount changes every absolute position but preserves the distance and direction between each pair of rovers. Note that the simulation leaves out multipath and delays that differ between receiver brands.
 
 <figure>
   <a href="https://borglab.github.io/gtsam/multirovergnssexample/" target="_blank" rel="noopener noreferrer">
