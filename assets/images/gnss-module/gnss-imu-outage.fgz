@@ -1,0 +1,40 @@
+fgz 1
+style node_size=11mm factor_size=8mm
+
+# Render with fgz2pdf gnss-imu-outage.fgz followed by
+# pdftocairo -svg gnss-imu-outage.fgz.pdf gnss-imu-outage.svg
+pad = \phantom{.}
+text pad (-1.9, 4.05)
+text pad (11.9, -5.1)
+
+# A short window with constant IMU bias. Priors are omitted.
+before = \text{\sffamily\bfseries Before the bridge}
+under = \text{\sffamily\bfseries Under the bridge}
+after = \text{\sffamily\bfseries After the bridge}
+imu = \color{white}\text{\sffamily\scriptsize IMU}
+code = \color{white}P
+phase = \color{white}\Phi
+outage = \text{\sffamily No GNSS}
+
+text before (0, 3.6)
+text under (5, 3.6)
+text after (10, 3.6)
+variable b (5, 2.6) color=orange!20
+variable v_i (0, 1) color=magenta!15
+variable v_j (5, 1) color=magenta!15
+variable v_k (10, 1) color=magenta!15
+variable X_i (0, -1) color=cyan!18
+variable X_j (5, -1) color=cyan!18
+variable X_k (10, -1) color=cyan!18
+factor {X_i,v_i,X_j,v_j,b} (2.5, 0) shape=square label=imu
+factor {X_j,v_j,X_k,v_k,b} (7.5, 0) shape=square label=imu
+
+# Double differences with a known base. Each N groups the between-receiver
+# ambiguities for all tracked signals on that side of the outage.
+variable N_i (1, -4.2) color=green!18
+variable N_k (9, -4.2) color=green!18
+factor {X_i} (-1, -2.6) shape=square label=code color=red!72!black
+factor {X_i,N_i} (1, -2.6) shape=square label=phase color=blue!65!black
+text outage (5, -2.6) color=black!65
+factor {X_k,N_k} (9, -2.6) shape=square label=phase color=blue!65!black
+factor {X_k} (11, -2.6) shape=square label=code color=red!72!black
