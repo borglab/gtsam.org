@@ -1317,7 +1317,7 @@ Technical Report number GT-RIM-CP&amp;R-2014-XXX</div>
     factor graph in Figure <a href="#fig_OdometryFG">3</a>:</div>
 
   <div class="standard" id='magicparlabel-65430'>
-    <pre>// Create an empty nonlinear factor graph
+    <pre id="listing_OdometryExample">// Create an empty nonlinear factor graph
 NonlinearFactorGraph graph;
 
 // Add a Gaussian prior on pose x_1
@@ -1636,7 +1636,7 @@ Factor 2: BetweenFactor(2,3)
     </math>:</div>
 
   <div class="standard" id='magicparlabel-65445'>
-    <pre>// create (deliberately inaccurate) initial estimate
+    <pre id="listing_OdometryOptimize">// create (deliberately inaccurate) initial estimate
 Values initial;
 initial.insert(1, Pose2(0.5, 0.0, 0.2));
 initial.insert(2, Pose2(2.3, 0.1, -0.2));
@@ -2386,7 +2386,7 @@ x3 covariance:
     measurement likelihood:</div>
 
   <div class="standard" id='magicparlabel-65492'>
-    <pre>class UnaryFactor: public NoiseModelFactor1&lt;Pose2&gt; {
+    <pre id="listing_LocalizationFactor">class UnaryFactor: public NoiseModelFactor1&lt;Pose2&gt; {
   double mx_, my_; ///&lt; X and Y measurements
 
 public:
@@ -3135,7 +3135,7 @@ public:
     custom factors to a factor graph:</div>
 
   <div class="standard" id='magicparlabel-65501'>
-    <pre>// add unary measurement factors, like GPS, on all three poses
+    <pre id="listing_LocalizationExample2">// add unary measurement factors, like GPS, on all three poses
 noiseModel::Diagonal::shared_ptr unaryNoise =
  noiseModel::Diagonal::Sigmas(Vector2(0.1, 0.1)); // 10cm std on x,y
 graph.add(boost::make_shared&lt;UnaryFactor&gt;(1, 0.0, 0.0, unaryNoise));
@@ -3287,7 +3287,7 @@ x3 covariance:
     code: </div>
 
   <div class="standard" id='magicparlabel-65566'>
-    <pre>NonlinearFactorGraph graph;
+    <pre id="listing_Pose2SLAMExample">NonlinearFactorGraph graph;
 noiseModel::Diagonal::shared_ptr priorNoise =
   noiseModel::Diagonal::Sigmas(Vector3(0.3, 0.3, 0.1));
 graph.add(PriorFactor&lt;Pose2&gt;(1, Pose2(0, 0, 0), priorNoise));
@@ -3805,7 +3805,7 @@ plot3DTrajectory(result, 'r-', false); axis equal;
   </div>
 
   <div class="standard" id='magicparlabel-65662'>
-    <pre>% Create graph container and add factors to it
+    <pre id="listing_PlanarSLAMExample">% Create graph container and add factors to it
 graph = NonlinearFactorGraph;
 
 % Create keys for variables
@@ -4035,7 +4035,7 @@ graph.add(BearingRangeFactor2D(i3, j2, Rot2(90*degrees), 2, brNoise));
         <mi>K</mi>
       </mrow>
     </math> (of type <em><b>Cal3_S2</b></em>). The following listing shows how to create the factor graph:
-    <pre>%% Add factors for all measurements
+    <pre id="listing_SFMExample">%% Add factors for all measurements
 noise = noiseModel.Isotropic.Sigma(2, measurementNoiseSigma);
 for i = 1:length(Z),
     for k = 1:length(Z{i})
@@ -4104,7 +4104,7 @@ end
     care is needed to properly initialize poses and landmarks, especially in a monocular sequence.</div>
 
   <div class="standard" id='magicparlabel-65732'><br>
-    <pre>int relinearizeInterval = 3;
+    <pre id="listing_iSAMExample">int relinearizeInterval = 3;
 NonlinearISAM isam(relinearizeInterval);
 
 // ... first frame initialization omitted ...
